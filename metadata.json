@@ -1,0 +1,6 @@
+{
+  "name": "LedgerPoint Retail Billing",
+  "description": "Offline-first retail billing, GST/Non-GST invoicing, inventory management, QR receipt printing, and localStorage JSON backup system built with HTML, CSS, and vanilla JavaScript.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

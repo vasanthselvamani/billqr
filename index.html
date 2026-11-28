@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerPoint Retail Billing</title>
+  <meta name="description" content="Offline-first retail billing, GST/Non-GST invoicing, inventory management, QR receipt printing, and localStorage JSON backup system built with HTML, CSS, and vanilla JavaScript." />
+  <meta property="og:title" content="LedgerPoint Retail Billing" />
+  <meta property="og:description" content="Offline-first retail billing, GST/Non-GST invoicing, inventory management, QR receipt printing, and localStorage JSON backup system." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Typography: Plus Jakarta Sans (UI) + IBM Plex Mono (tabular numbers & receipts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="./style.css" />
+
+  <!--
+    CDN Libraries for QR Code Features:
+    1. qrcodejs: Generates QR codes for completed bills and product labels.
+    2. html5-qrcode: Enables camera-based QR/barcode scanning for product lookup.
+    Both degrade gracefully with explicit fallback messages if offline or blocked.
+  -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <span class="brand-name" id="sidebar-shop-name">LedgerPoint</span>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="billing">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          <span>New Bill</span>
+        </button>
+        <button type="button" class="nav-item" data-view="products">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <span>Products &amp; Stock</span>
+        </button>
+        <button type="button" class="nav-item" data-view="history">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span>Bill History</span>
+        </button>
+        <button type="button" class="nav-item" data-view="reports">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Reports</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-clock mono" id="sidebar-clock">--:--</div>
+        <div class="sidebar-meta" id="sidebar-storage-note">Local browser storage</div>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop hidden" id="sidebar-backdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Contextual Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb" id="topbar-breadcrumb">
+            <span class="breadcrumb-root">Store</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <h1 class="breadcrumb-current" id="topbar-title">Dashboard</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-primary" id="topbar-new-bill-btn">+ New Bill</button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main class="main-content">
+
+        <!-- ============================================================
+             VIEW 1: DASHBOARD
+        ============================================================ -->
+        <section class="view active" id="view-dashboard" aria-labelledby="topbar-title">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Today's Sales</div>
+              <div class="kpi-value mono" id="kpi-today-sales">₹0.00</div>
+              <div class="kpi-sub" id="kpi-today-bills">0 bills completed today</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Bills</div>
+              <div class="kpi-value mono" id="kpi-total-bills">0</div>
+              <div class="kpi-sub" id="kpi-cancelled-bills">0 cancelled</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Products</div>
+              <div class="kpi-value mono" id="kpi-total-products">0</div>
+              <div class="kpi-sub" id="kpi-total-units">0 units in inventory</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Low-Stock Products</div>
+              <div class="kpi-value mono" id="kpi-low-stock">0</div>
+              <div class="kpi-sub" id="kpi-out-stock">0 out of stock</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Recent Bills -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Recent Bills</h2>
+                  <p class="panel-subtitle">Latest transactions recorded on this counter</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="dash-view-all-bills">View all bills</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Bill #</th>
+                      <th>Date &amp; Time</th>
+                      <th>Customer</th>
+                      <th>Mode</th>
+                      <th class="num">Amount</th>
+                      <th>Status</th>
+                      <th class="actions-col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-recent-bills-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Low Stock Alerts -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Low-Stock Watchlist</h2>
+                  <p class="panel-subtitle">Items at or below reorder threshold</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="dash-manage-stock">Manage stock</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th class="num">Stock</th>
+                      <th class="actions-col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-low-stock-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 2: NEW BILL (POS)
+        ============================================================ -->
+        <section class="view" id="view-billing" aria-label="New Bill">
+          <div class="billing-layout">
+            <!-- Left Column: Invoice Header, Scanner/Search, Line Items -->
+            <div class="billing-main">
+              <!-- Invoice Meta & Customer Row -->
+              <div class="panel">
+                <div class="bill-meta-bar">
+                  <div class="bill-meta-info">
+                    <div class="meta-pair">
+                      <span class="meta-label">Invoice No.</span>
+                      <span class="meta-val mono" id="bill-number-display">INV-2026-0001</span>
+                    </div>
+                    <span class="meta-dot" aria-hidden="true">·</span>
+                    <div class="meta-pair">
+                      <span class="meta-label">Date</span>
+                      <span class="meta-val mono" id="bill-datetime-display">--</span>
+                    </div>
+                  </div>
+                  <div class="segmented-control" role="group" aria-label="Tax mode">
+                    <button type="button" class="seg-btn active" id="mode-gst-btn" data-mode="GST">GST Invoice</button>
+                    <button type="button" class="seg-btn" id="mode-nongst-btn" data-mode="NON_GST">Non-GST Bill</button>
+                  </div>
+                </div>
+
+                <div class="customer-grid">
+                  <div class="field">
+                    <label for="bill-customer-name">Customer Name</label>
+                    <input type="text" id="bill-customer-name" list="customer-datalist" placeholder="Walk-in Customer" autocomplete="off" />
+                    <datalist id="customer-datalist"></datalist>
+                  </div>
+                  <div class="field">
+                    <label for="bill-customer-phone">Mobile Number</label>
+                    <input type="tel" id="bill-customer-phone" placeholder="10-digit mobile (optional)" maxlength="15" autocomplete="off" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Product Lookup & Barcode/QR Scanner -->
+              <div class="panel">
+                <div class="lookup-grid">
+                  <div class="field lookup-search-wrap">
+                    <label for="bill-product-search">Search Product <span class="shortcut-hint">F2</span></label>
+                    <input type="text" id="bill-product-search" placeholder="Type product name, UPC barcode, or category..." autocomplete="off" />
+                    <div class="search-dropdown hidden" id="bill-search-dropdown" role="listbox" aria-label="Matching products"></div>
+                  </div>
+                  <div class="field lookup-barcode-wrap">
+                    <label for="bill-barcode-input">Scan / Enter UPC <span class="shortcut-hint">F4</span></label>
+                    <div class="input-action-row">
+                      <input type="text" id="bill-barcode-input" class="mono" placeholder="UPC-A / UPC-E + Enter" autocomplete="off" />
+                      <button type="button" class="btn btn-secondary" id="bill-barcode-add-btn">Add</button>
+                      <button type="button" class="btn btn-secondary" id="open-qr-scanner-btn" title="Open Camera UPC/QR Scanner">Scan UPC</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="inline-feedback hidden" id="bill-lookup-feedback" role="alert"></div>
+              </div>
+
+              <!-- Bill Cart Table -->
+              <div class="panel cart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Bill Items</h2>
+                    <p class="panel-subtitle" id="bill-items-summary-meta">0 items in current bill</p>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="clear-bill-btn">Clear Bill</button>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="data-table cart-table">
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th class="num" style="width: 118px;">Qty</th>
+                        <th class="num" style="width: 108px;">Price</th>
+                        <th class="num" style="width: 90px;">Disc %</th>
+                        <th class="num gst-col" style="width: 84px;">GST %</th>
+                        <th class="num" style="width: 114px;">Total</th>
+                        <th class="actions-col" style="width: 48px;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="bill-cart-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Totals & Payment Checkout -->
+            <aside class="billing-sidebar">
+              <div class="panel checkout-panel">
+                <h2 class="panel-title">Summary &amp; Payment</h2>
+
+                <div class="totals-list">
+                  <div class="total-row">
+                    <span>Subtotal</span>
+                    <span class="mono" id="sum-subtotal">₹0.00</span>
+                  </div>
+                  <div class="total-row">
+                    <span>Item Discounts</span>
+                    <span class="mono text-muted" id="sum-item-discount">-₹0.00</span>
+                  </div>
+                  <div class="total-row total-row-input">
+                    <label for="bill-extra-discount">Extra Discount</label>
+                    <input type="number" id="bill-extra-discount" class="mono input-compact" min="0" step="0.01" value="0" />
+                  </div>
+                  <div class="total-row">
+                    <span>Taxable Value</span>
+                    <span class="mono" id="sum-taxable">₹0.00</span>
+                  </div>
+                  <div class="total-row gst-summary-row" id="sum-cgst-row">
+                    <span>CGST</span>
+                    <span class="mono" id="sum-cgst">₹0.00</span>
+                  </div>
+                  <div class="total-row gst-summary-row" id="sum-sgst-row">
+                    <span>SGST</span>
+                    <span class="mono" id="sum-sgst">₹0.00</span>
+                  </div>
+                  <div class="total-row">
+                    <span>Total Tax (GST)</span>
+                    <span class="mono" id="sum-gst">₹0.00</span>
+                  </div>
+                  <div class="total-row">
+                    <span>Round Off</span>
+                    <span class="mono" id="sum-roundoff">₹0.00</span>
+                  </div>
+                  <div class="total-divider"></div>
+                  <div class="total-row grand-total-row">
+                    <span>Grand Total</span>
+                    <span class="mono grand-total-val" id="sum-grand-total">₹0.00</span>
+                  </div>
+                </div>
+
+                <div class="payment-section">
+                  <label class="section-label">Payment Method</label>
+                  <div class="segmented-control payment-methods" id="payment-method-group" role="group" aria-label="Payment Method">
+                    <button type="button" class="seg-btn active" data-method="Cash">Cash</button>
+                    <button type="button" class="seg-btn" data-method="UPI">UPI</button>
+                    <button type="button" class="seg-btn" data-method="Card">Card</button>
+                    <button type="button" class="seg-btn" data-method="Other">Other</button>
+                  </div>
+
+                  <div class="field hidden" id="payment-ref-field">
+                    <label for="bill-payment-ref">Transaction Ref / Note</label>
+                    <input type="text" id="bill-payment-ref" placeholder="UPI UTR / Card last 4 digits" autocomplete="off" />
+                  </div>
+
+                  <div class="field">
+                    <div class="field-label-row">
+                      <label for="bill-amount-paid">Payment Received</label>
+                      <button type="button" class="link-btn" id="exact-amount-btn">Exact amount</button>
+                    </div>
+                    <input type="number" id="bill-amount-paid" class="mono input-lg" min="0" step="0.01" placeholder="0.00" />
+                    <div class="quick-cash-row" id="quick-cash-row">
+                      <button type="button" class="btn btn-ghost btn-xs" data-cash="100">+100</button>
+                      <button type="button" class="btn btn-ghost btn-xs" data-cash="200">+200</button>
+                      <button type="button" class="btn btn-ghost btn-xs" data-cash="500">+500</button>
+                      <button type="button" class="btn btn-ghost btn-xs" data-cash="2000">+2000</button>
+                    </div>
+                  </div>
+
+                  <div class="settlement-box">
+                    <div class="settlement-row">
+                      <span>Balance Due</span>
+                      <span class="mono" id="sum-balance-due">₹0.00</span>
+                    </div>
+                    <div class="settlement-row">
+                      <span>Change Due</span>
+                      <span class="mono text-success" id="sum-change-due">₹0.00</span>
+                    </div>
+                  </div>
+
+                  <div class="inline-feedback hidden" id="bill-checkout-error" role="alert"></div>
+
+                  <button type="button" class="btn btn-primary btn-block btn-lg" id="complete-bill-btn">
+                    Complete &amp; Save Bill <span class="shortcut-hint-light">F8</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 3: PRODUCTS & STOCK MANAGEMENT
+        ============================================================ -->
+        <section class="view" id="view-products" aria-label="Products and Stock">
+          <div class="toolbar-row">
+            <div class="segmented-control" role="tablist" aria-label="Inventory sections">
+              <button type="button" class="seg-btn active" id="tab-inventory-list" data-subtab="inventory">Product Catalog</button>
+              <button type="button" class="seg-btn" id="tab-stock-movements" data-subtab="movements">Stock Movements</button>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="open-all-barcodes-btn">All UPC Barcodes</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="export-products-csv-btn">Export CSV</button>
+              <button type="button" class="btn btn-primary" id="open-add-product-btn">+ Add Product</button>
+            </div>
+          </div>
+
+          <!-- Subtab A: Product Catalog -->
+          <div id="subtab-inventory">
+            <div class="panel">
+              <div class="filter-bar">
+                <input type="text" id="prod-search-input" class="search-input" placeholder="Search by product name or UPC barcode..." />
+                <select id="prod-category-filter" aria-label="Filter by category">
+                  <option value="">All Categories</option>
+                </select>
+                <select id="prod-stock-filter" aria-label="Filter by stock status">
+                  <option value="all">All Stock Levels</option>
+                  <option value="low">Low Stock</option>
+                  <option value="out">Out of Stock</option>
+                  <option value="in">Healthy Stock</option>
+                </select>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>UPC Barcode</th>
+                      <th>Product Name</th>
+                      <th>Category</th>
+                      <th class="num">Price</th>
+                      <th class="num">GST %</th>
+                      <th class="num">Stock</th>
+                      <th>Status</th>
+                      <th class="actions-col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="products-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtab B: Stock Movement History -->
+          <div id="subtab-movements" class="hidden">
+            <div class="panel">
+              <div class="filter-bar">
+                <input type="text" id="move-search-input" class="search-input" placeholder="Search product name, code, or bill #..." />
+                <select id="move-type-filter" aria-label="Filter movement type">
+                  <option value="">All Movement Types</option>
+                  <option value="SALE">Sale Deduction</option>
+                  <option value="RESTOCK">Restock</option>
+                  <option value="ADJUSTMENT">Manual Adjustment</option>
+                  <option value="CANCEL_RESTORE">Bill Cancelled (Restored)</option>
+                  <option value="INITIAL">Initial Stock</option>
+                </select>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date &amp; Time</th>
+                      <th>Product</th>
+                      <th>Type</th>
+                      <th class="num">Change</th>
+                      <th class="num">New Stock</th>
+                      <th>Reference / Note</th>
+                    </tr>
+                  </thead>
+                  <tbody id="movements-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 4: BILL HISTORY
+        ============================================================ -->
+        <section class="view" id="view-history" aria-label="Bill History">
+          <div class="panel">
+            <div class="filter-bar filter-bar-wrap">
+              <input type="text" id="hist-search-input" class="search-input" placeholder="Search bill #, customer name, or mobile..." />
+              <div class="date-range-group">
+                <label for="hist-date-from">From</label>
+                <input type="date" id="hist-date-from" />
+                <label for="hist-date-to">To</label>
+                <input type="date" id="hist-date-to" />
+              </div>
+              <select id="hist-type-filter" aria-label="Filter by bill type">
+                <option value="">All Bill Types</option>
+                <option value="GST">GST Invoices</option>
+                <option value="NON_GST">Non-GST Bills</option>
+              </select>
+              <select id="hist-status-filter" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" id="hist-reset-filters">Reset</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="export-history-csv-btn">Export CSV</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Bill #</th>
+                    <th>Date &amp; Time</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th class="num">Items</th>
+                    <th class="num">Tax</th>
+                    <th class="num">Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 5: REPORTS
+        ============================================================ -->
+        <section class="view" id="view-reports" aria-label="Sales Reports">
+          <div class="toolbar-row">
+            <div class="segmented-control" role="tablist" aria-label="Report periods">
+              <button type="button" class="seg-btn active" id="rep-tab-daily" data-reptab="daily">Daily Summary</button>
+              <button type="button" class="seg-btn" id="rep-tab-monthly" data-reptab="monthly">Monthly Summary</button>
+            </div>
+            <div class="toolbar-actions">
+              <input type="month" id="rep-month-picker" aria-label="Select month for daily report" />
+              <button type="button" class="btn btn-secondary btn-sm" id="export-report-csv-btn">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label" id="rep-kpi-sales-label">Period Net Sales</div>
+              <div class="kpi-value mono" id="rep-kpi-sales">₹0.00</div>
+              <div class="kpi-sub" id="rep-kpi-bills">0 active bills</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Tax (GST)</div>
+              <div class="kpi-value mono" id="rep-kpi-gst">₹0.00</div>
+              <div class="kpi-sub" id="rep-kpi-gst-split">GST &amp; Non-GST mix</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Discounts</div>
+              <div class="kpi-value mono" id="rep-kpi-discount">₹0.00</div>
+              <div class="kpi-sub">Item + bill discounts</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Average Bill Value</div>
+              <div class="kpi-value mono" id="rep-kpi-avg">₹0.00</div>
+              <div class="kpi-sub" id="rep-kpi-voided">0 cancelled bills excluded</div>
+            </div>
+          </div>
+
+          <!-- Daily Sales Revenue Bar Chart (Recharts) -->
+          <div class="panel chart-panel" id="reports-chart-panel">
+            <div id="reports-chart-root" class="reports-chart-root"></div>
+          </div>
+
+          <!-- Single Monthly Daily Report CSV & Month-End Auto-Download -->
+          <div class="panel auto-csv-panel" id="monthly-csv-panel">
+            <div class="auto-csv-top">
+              <div>
+                <h2 class="panel-title">Monthly Daily Report CSV &amp; Auto-Download</h2>
+                <div class="chart-meta" id="monthly-csv-meta">
+                  <span class="mono" id="monthly-csv-filename">daily-sales-report.csv</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="monthly-csv-rows-info">0 days recorded</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="monthly-csv-schedule-info">Next month-end auto-download: --</span>
+                </div>
+              </div>
+              <label class="checkbox-inline" for="auto-month-end-toggle">
+                <input type="checkbox" id="auto-month-end-toggle" checked />
+                <span>Auto-download on month-end day</span>
+              </label>
+            </div>
+            <div class="auto-csv-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="add-today-daily-csv-btn">Add Today's Report to CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="download-monthly-daily-csv-btn">Download Monthly CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="test-month-end-download-btn">Test Month-End Auto-Download</button>
+            </div>
+          </div>
+
+          <div class="reports-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" id="rep-table-title">Daily Sales Breakdown</h2>
+                  <p class="panel-subtitle">Completed bills only (cancelled bills shown separately)</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th id="rep-col-period">Date</th>
+                      <th class="num">Active Bills</th>
+                      <th class="num">Cancelled</th>
+                      <th class="num">Taxable</th>
+                      <th class="num">GST</th>
+                      <th class="num">Net Sales</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reports-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Payment Method Split</h2>
+                  <p class="panel-subtitle">Collection by payment channel</p>
+                </div>
+              </div>
+              <div id="payment-split-list" class="metric-bars"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 6: SETTINGS & BACKUP
+        ============================================================ -->
+        <section class="view" id="view-settings" aria-label="Settings and Backup">
+          <div class="settings-grid">
+            <!-- Shop Profile & Tax Configuration -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Shop Details &amp; Receipt Preferences</h2>
+                  <p class="panel-subtitle">Printed on every thermal receipt and A4 tax invoice</p>
+                </div>
+              </div>
+
+              <form id="settings-form" class="form-stack" novalidate>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="set-shop-name">Shop Name *</label>
+                    <input type="text" id="set-shop-name" required />
+                  </div>
+                  <div class="field">
+                    <label for="set-shop-phone">Phone / Contact *</label>
+                    <input type="text" id="set-shop-phone" required />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="set-shop-address">Shop Address *</label>
+                  <textarea id="set-shop-address" rows="2" required></textarea>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="set-shop-email">Email Address</label>
+                    <input type="email" id="set-shop-email" />
+                  </div>
+                  <div class="field">
+                    <label for="set-shop-gstin">GSTIN (for GST invoices)</label>
+                    <input type="text" id="set-shop-gstin" class="mono" maxlength="15" placeholder="22AAAAA0000A1Z5" />
+                  </div>
+                </div>
+
+                <div class="form-row-3">
+                  <div class="field">
+                    <label for="set-currency">Currency Symbol</label>
+                    <input type="text" id="set-currency" maxlength="4" value="₹" />
+                  </div>
+                  <div class="field">
+                    <label for="set-gst-prefix">GST Invoice Prefix</label>
+                    <input type="text" id="set-gst-prefix" class="mono" value="INV" maxlength="10" />
+                  </div>
+                  <div class="field">
+                    <label for="set-nongst-prefix">Non-GST Prefix</label>
+                    <input type="text" id="set-nongst-prefix" class="mono" value="BILL" maxlength="10" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="set-low-stock">Default Low-Stock Threshold</label>
+                    <input type="number" id="set-low-stock" class="mono" min="1" max="500" value="10" />
+                  </div>
+                  <div class="field">
+                    <label for="set-print-width">Default Print Width</label>
+                    <select id="set-print-width">
+                      <option value="80mm">80 mm Thermal Receipt</option>
+                      <option value="58mm">58 mm Thermal Receipt</option>
+                      <option value="a4">A4 Tax Invoice</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="set-footer-msg">Receipt Thank-You Message</label>
+                  <input type="text" id="set-footer-msg" placeholder="Thank you for shopping with us! Visit again." />
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Backup, Restore & Storage Management -->
+            <div class="settings-side">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">JSON Backup &amp; Restore</h2>
+                    <p class="panel-subtitle">All records are stored locally in browser localStorage</p>
+                  </div>
+                </div>
+
+                <div class="notice-box">
+                  <strong>Important Storage Notice:</strong> Browser <code>localStorage</code> is tied to this device and browser profile. Clearing browser site data, using private/incognito mode, or switching browsers will remove access to stored records. Export a JSON backup regularly.
+                </div>
+
+                <div class="storage-stats" id="storage-stats-grid">
+                  <div class="storage-stat"><span>Products</span><strong class="mono" id="stat-products-count">0</strong></div>
+                  <div class="storage-stat"><span>Bills</span><strong class="mono" id="stat-bills-count">0</strong></div>
+                  <div class="storage-stat"><span>Customers</span><strong class="mono" id="stat-customers-count">0</strong></div>
+                  <div class="storage-stat"><span>Movements</span><strong class="mono" id="stat-movements-count">0</strong></div>
+                  <div class="storage-stat"><span>Storage Used</span><strong class="mono" id="stat-storage-size">0 KB</strong></div>
+                </div>
+
+                <div class="backup-actions">
+                  <button type="button" class="btn btn-primary btn-block" id="export-backup-btn">Export Backup (.json)</button>
+
+                  <label class="btn btn-secondary btn-block file-upload-btn" for="import-backup-input">
+                    Import Backup (.json)
+                    <input type="file" id="import-backup-input" accept=".json,application/json" hidden />
+                  </label>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Convert Local Data to CSV</h2>
+                    <p class="panel-subtitle">Export all browser localStorage records for Excel or Google Sheets</p>
+                  </div>
+                </div>
+
+                <div class="backup-actions">
+                  <button type="button" class="btn btn-primary btn-block" id="export-all-csv-btn">Export All Local Data (.csv)</button>
+                  <button type="button" class="btn btn-secondary btn-block" id="settings-monthly-daily-csv-btn">Download Current Monthly Daily Report (.csv)</button>
+                  <div class="csv-export-grid" id="csv-dataset-buttons">
+                    <button type="button" class="btn btn-secondary btn-sm" data-csv-export="products">Products (.csv)</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-csv-export="bills">Bills (.csv)</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-csv-export="billItems">Bill Items (.csv)</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-csv-export="customers">Customers (.csv)</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-csv-export="movements">Stock Logs (.csv)</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-csv-export="settings">Shop Settings (.csv)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Testing &amp; Data Maintenance</h2>
+                    <p class="panel-subtitle">Reset demo records or start with a blank ledger</p>
+                  </div>
+                </div>
+                <div class="backup-actions">
+                  <button type="button" class="btn btn-secondary btn-block" id="load-sample-data-btn">Restore Sample Test Data</button>
+                  <button type="button" class="btn btn-danger-outline btn-block" id="clear-all-data-btn">Clear All Local Data</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 1: ADD / EDIT PRODUCT
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="product-modal-title">Add Product</h2>
+        <button type="button" class="btn-icon modal-close" data-close-modal="product-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="product-form" class="modal-body form-stack" novalidate>
+        <input type="hidden" id="prod-id" />
+        <div class="field">
+          <label for="prod-name">Product Name *</label>
+          <input type="text" id="prod-name" required placeholder="e.g. Organic Basmati Rice 1kg" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="prod-barcode-type">Barcode Format *</label>
+            <select id="prod-barcode-type">
+              <option value="UPC-A">UPC-A (12 digits)</option>
+              <option value="UPC-E">UPC-E (8 digits)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prod-code">UPC Barcode Number *</label>
+            <div class="input-action-row">
+              <input type="text" id="prod-code" class="mono" inputmode="numeric" maxlength="12" required placeholder="12-digit UPC-A" />
+              <button type="button" class="btn btn-secondary btn-sm" id="gen-sku-btn">Auto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="prod-category">Category *</label>
+            <input type="text" id="prod-category" list="category-datalist" required placeholder="e.g. Groceries" />
+            <datalist id="category-datalist">
+              <option value="Groceries"></option>
+              <option value="Beverages"></option>
+              <option value="Dairy"></option>
+              <option value="Snacks"></option>
+              <option value="Personal Care"></option>
+              <option value="Household"></option>
+              <option value="Stationery"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="prod-price">Selling Price *</label>
+            <input type="number" id="prod-price" class="mono" min="0" step="0.01" required placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="field">
+            <label for="prod-gst">GST Rate (%) *</label>
+            <select id="prod-gst">
+              <option value="0">0% (Exempt)</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+              <option value="28">28%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prod-stock">Stock Quantity *</label>
+            <input type="number" id="prod-stock" class="mono" min="0" step="1" required placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="prod-low-threshold">Low-Stock Alert</label>
+            <input type="number" id="prod-low-threshold" class="mono" min="1" step="1" placeholder="10" />
+          </div>
+        </div>
+
+        <div class="inline-feedback hidden" id="product-form-error" role="alert"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="product-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="product-submit-btn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: RESTOCK / ADJUST STOCK
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="restock-modal" role="dialog" aria-modal="true" aria-labelledby="restock-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="restock-modal-title">Adjust Stock</h2>
+        <button type="button" class="btn-icon modal-close" data-close-modal="restock-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="restock-form" class="modal-body form-stack" novalidate>
+        <input type="hidden" id="restock-prod-id" />
+        <div class="restock-summary" id="restock-prod-info"></div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="restock-type">Adjustment Type</label>
+            <select id="restock-type">
+              <option value="RESTOCK">Add Stock (Restock)</option>
+              <option value="ADJUSTMENT">Reduce Stock (Damage/Loss)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="restock-qty">Quantity *</label>
+            <input type="number" id="restock-qty" class="mono" min="1" step="1" required value="10" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="restock-note">Note / Supplier Ref</label>
+          <input type="text" id="restock-note" placeholder="e.g. Weekly distributor delivery" />
+        </div>
+
+        <div class="inline-feedback hidden" id="restock-form-error" role="alert"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="restock-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: PRODUCT UPC BARCODE LABEL PREVIEW & DOWNLOAD
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="product-qr-modal" role="dialog" aria-modal="true" aria-labelledby="product-qr-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="product-qr-title">Product UPC Barcode Label</h2>
+        <button type="button" class="btn-icon modal-close" data-close-modal="product-qr-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body qr-label-body">
+        <div id="product-qr-canvas" class="barcode-box"></div>
+        <div class="qr-label-meta">
+          <div class="qr-label-name" id="product-qr-name"></div>
+          <div class="qr-label-code mono" id="product-qr-code"></div>
+          <div class="qr-label-price mono" id="product-qr-price"></div>
+        </div>
+        <p class="helper-text">Standard scannable UPC barcode. Scan from New Bill or download for shelf/item stickers.</p>
+      </div>
+      <div class="modal-footer barcode-modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="download-single-barcode-svg-btn">SVG</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="download-single-barcode-png-btn">Download PNG</button>
+        <button type="button" class="btn btn-primary btn-sm" id="print-single-barcode-btn">Print Label</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3B: ALL PRODUCTS UPC BARCODES SHEET & BULK DOWNLOAD
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="all-barcodes-modal" role="dialog" aria-modal="true" aria-labelledby="all-barcodes-title">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="all-barcodes-title">All Products UPC Barcodes</h2>
+          <p class="panel-subtitle" id="all-barcodes-meta">0 products ready for download</p>
+        </div>
+        <div class="receipt-controls">
+          <div class="segmented-control" id="bulk-upc-convert-group" role="group" aria-label="Convert all product barcodes">
+            <button type="button" class="seg-btn" data-convert-upc="UPC-A">Set All UPC-A</button>
+            <button type="button" class="seg-btn" data-convert-upc="UPC-E">Set All UPC-E</button>
+          </div>
+          <button type="button" class="btn-icon modal-close" data-close-modal="all-barcodes-modal" aria-label="Close modal">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="all-barcodes-toolbar">
+          <button type="button" class="btn btn-primary btn-sm" id="download-all-barcodes-png-btn">Download All PNG Sheet</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="download-all-barcodes-html-btn">Download Printable Sheet (.html)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="download-all-barcodes-csv-btn">Download Products UPC (.csv)</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="print-all-barcodes-btn">Print All Labels</button>
+        </div>
+        <div id="all-barcodes-grid" class="all-barcodes-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: CAMERA UPC / BARCODE / QR SCANNER
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="scanner-modal" role="dialog" aria-modal="true" aria-labelledby="scanner-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="scanner-modal-title">Scan Product UPC Barcode</h2>
+        <button type="button" class="btn-icon modal-close" id="close-scanner-btn" aria-label="Close scanner">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div id="qr-reader" class="qr-reader-frame"></div>
+        <div class="inline-feedback hidden" id="scanner-status-msg" role="status"></div>
+        <div class="field">
+          <label for="scanner-manual-input">Manual UPC Entry Fallback</label>
+          <div class="input-action-row">
+            <input type="text" id="scanner-manual-input" class="mono" placeholder="Enter 12-digit UPC-A or 8-digit UPC-E" />
+            <button type="button" class="btn btn-primary" id="scanner-manual-add-btn">Add Item</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 5: RECEIPT PREVIEW & PRINT (58mm / 80mm / A4)
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="modal modal-receipt">
+      <div class="modal-header">
+        <h2 class="modal-title" id="receipt-modal-title">Bill Receipt</h2>
+        <div class="receipt-controls">
+          <div class="segmented-control" id="receipt-width-group" role="group" aria-label="Receipt paper width">
+            <button type="button" class="seg-btn" data-width="58mm">58mm</button>
+            <button type="button" class="seg-btn active" data-width="80mm">80mm</button>
+            <button type="button" class="seg-btn" data-width="a4">A4</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="print-receipt-btn">Print Receipt</button>
+          <button type="button" class="btn-icon modal-close" data-close-modal="receipt-modal" aria-label="Close receipt">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body receipt-preview-stage">
+        <div id="receipt-paper" class="receipt-paper receipt-80mm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 6: GENERIC CONFIRMATION DIALOG
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirm-modal-title">Confirm Action</h2>
+        <button type="button" class="btn-icon modal-close" id="confirm-close-x" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <p id="confirm-modal-message" class="confirm-message"></p>
+        <div class="field hidden" id="confirm-reason-wrap">
+          <label for="confirm-reason-input" id="confirm-reason-label">Reason (optional)</label>
+          <input type="text" id="confirm-reason-input" placeholder="e.g. Customer returned item" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Container (Hidden on screen, visible ONLY in @media print) -->
+  <div id="print-receipt-area" class="print-only" aria-hidden="true"></div>
+
+  <!-- Non-blocking Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main Vanilla JavaScript Application -->
+  <script src="./script.js" defer></script>
+  <!-- Embedded React + Recharts Daily Sales Revenue Chart -->
+  <script type="module" src="/src/reportsChart.tsx"></script>
+</body>
+</html>
