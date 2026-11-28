@@ -29,40 +29,57 @@
 </head>
 <body>
   <div id="app-shell" class="app-shell">
-    <!-- Left Navigation Sidebar -->
+    <!-- Left Navigation Sidebar (NOVA POS Deep Evergreen) -->
     <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
       <div class="sidebar-brand">
-        <span class="brand-name" id="sidebar-shop-name">LedgerPoint</span>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19V5l14 14V5"/>
+          </svg>
+        </div>
+        <div class="brand-lockup">
+          <span class="brand-title">NOVA POS</span>
+          <span class="brand-name" id="sidebar-shop-name">LedgerPoint</span>
+        </div>
       </div>
 
       <nav class="sidebar-nav" id="sidebar-nav">
         <button type="button" class="nav-item active" data-view="dashboard">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>Dashboard</span>
+          <span class="nav-label">Dashboard</span>
         </button>
         <button type="button" class="nav-item" data-view="billing">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
-          <span>New Bill</span>
+          <span class="nav-label">New Bill</span>
+          <span class="nav-kbd mono" aria-hidden="true">Ctrl+B</span>
         </button>
         <button type="button" class="nav-item" data-view="products">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-          <span>Products &amp; Stock</span>
+          <span class="nav-label">Products &amp; Stock</span>
+          <span class="nav-kbd mono" aria-hidden="true">Ctrl+P</span>
         </button>
         <button type="button" class="nav-item" data-view="history">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-          <span>Bill History</span>
+          <span class="nav-label">Bill History</span>
         </button>
         <button type="button" class="nav-item" data-view="reports">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-          <span>Reports</span>
+          <span class="nav-label">Reports</span>
         </button>
         <button type="button" class="nav-item" data-view="settings">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Settings</span>
+          <span class="nav-label">Settings</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
+        <div class="sidebar-shortcuts" aria-label="POS Keyboard Shortcuts">
+          <span><kbd class="mono">Ctrl+B</kbd> Bill</span>
+          <span aria-hidden="true">·</span>
+          <span><kbd class="mono">Ctrl+P</kbd> Stock</span>
+          <span aria-hidden="true">·</span>
+          <span><kbd class="mono">Ctrl+S</kbd> Search</span>
+        </div>
         <div class="sidebar-clock mono" id="sidebar-clock">--:--</div>
         <div class="sidebar-meta" id="sidebar-storage-note">Local browser storage</div>
       </div>
@@ -73,20 +90,24 @@
 
     <!-- Main Workspace -->
     <div class="main-wrapper">
-      <!-- Top Contextual Header -->
+      <!-- Top Contextual Header (NOVA POS Deep Evergreen) -->
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div class="breadcrumb" id="topbar-breadcrumb">
-            <span class="breadcrumb-root">Store</span>
+            <span class="breadcrumb-root">NOVA POS</span>
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
             <h1 class="breadcrumb-current" id="topbar-title">Dashboard</h1>
           </div>
         </div>
         <div class="topbar-right">
-          <button type="button" class="btn btn-primary" id="topbar-new-bill-btn">+ New Bill</button>
+          <button type="button" class="btn btn-primary" id="topbar-new-bill-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Bill</span>
+            <span class="shortcut-hint-light">Ctrl+B</span>
+          </button>
         </div>
       </header>
 
@@ -98,7 +119,7 @@
         ============================================================ -->
         <section class="view active" id="view-dashboard" aria-labelledby="topbar-title">
           <div class="kpi-grid">
-            <div class="kpi-card">
+            <div class="kpi-card kpi-card-emerald">
               <div class="kpi-label">Today's Sales</div>
               <div class="kpi-value mono" id="kpi-today-sales">₹0.00</div>
               <div class="kpi-sub" id="kpi-today-bills">0 bills completed today</div>
@@ -113,7 +134,7 @@
               <div class="kpi-value mono" id="kpi-total-products">0</div>
               <div class="kpi-sub" id="kpi-total-units">0 units in inventory</div>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card kpi-card-amber">
               <div class="kpi-label">Low-Stock Products</div>
               <div class="kpi-value mono" id="kpi-low-stock">0</div>
               <div class="kpi-sub" id="kpi-out-stock">0 out of stock</div>
@@ -214,10 +235,10 @@
               </div>
 
               <!-- Product Lookup & Barcode/QR Scanner -->
-              <div class="panel">
+              <div class="panel scanner-panel">
                 <div class="lookup-grid">
                   <div class="field lookup-search-wrap">
-                    <label for="bill-product-search">Search Product <span class="shortcut-hint">F2</span></label>
+                    <label for="bill-product-search">Search Product <span class="shortcut-hint">Ctrl+S / F2</span></label>
                     <input type="text" id="bill-product-search" placeholder="Type product name, UPC barcode, or category..." autocomplete="off" />
                     <div class="search-dropdown hidden" id="bill-search-dropdown" role="listbox" aria-label="Matching products"></div>
                   </div>
@@ -226,7 +247,10 @@
                     <div class="input-action-row">
                       <input type="text" id="bill-barcode-input" class="mono" placeholder="UPC-A / UPC-E + Enter" autocomplete="off" />
                       <button type="button" class="btn btn-secondary" id="bill-barcode-add-btn">Add</button>
-                      <button type="button" class="btn btn-secondary" id="open-qr-scanner-btn" title="Open Camera UPC/QR Scanner">Scan UPC</button>
+                      <button type="button" class="btn btn-scanner" id="open-qr-scanner-btn" title="Open Camera UPC/QR Scanner">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                        <span>Scan QR / UPC</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -300,10 +324,9 @@
                     <span>Round Off</span>
                     <span class="mono" id="sum-roundoff">₹0.00</span>
                   </div>
-                  <div class="total-divider"></div>
-                  <div class="total-row grand-total-row">
-                    <span>Grand Total</span>
-                    <span class="mono grand-total-val" id="sum-grand-total">₹0.00</span>
+                  <div class="grand-total-card">
+                    <div class="grand-total-label">Grand Total</div>
+                    <div class="mono grand-total-val" id="sum-grand-total">₹0.00</div>
                   </div>
                 </div>
 
@@ -377,7 +400,7 @@
           <div id="subtab-inventory">
             <div class="panel">
               <div class="filter-bar">
-                <input type="text" id="prod-search-input" class="search-input" placeholder="Search by product name or UPC barcode..." />
+                <input type="text" id="prod-search-input" class="search-input" placeholder="Search by product name or UPC barcode... (Ctrl+S)" />
                 <select id="prod-category-filter" aria-label="Filter by category">
                   <option value="">All Categories</option>
                 </select>
@@ -449,7 +472,7 @@
         <section class="view" id="view-history" aria-label="Bill History">
           <div class="panel">
             <div class="filter-bar filter-bar-wrap">
-              <input type="text" id="hist-search-input" class="search-input" placeholder="Search bill #, customer name, or mobile..." />
+              <input type="text" id="hist-search-input" class="search-input" placeholder="Search bill #, customer name, or mobile... (Ctrl+S)" />
               <div class="date-range-group">
                 <label for="hist-date-from">From</label>
                 <input type="date" id="hist-date-from" />

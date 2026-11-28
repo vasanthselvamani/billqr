@@ -4030,24 +4030,87 @@
       if (typeof cb === 'function') cb(reason);
     });
 
-    // Global Keyboard Shortcuts (POS-friendly)
+    // Global Keyboard Shortcuts (NOVA POS-friendly)
+    const dismissOverlaysForShortcut = () => {
+      if (!document.getElementById('scanner-modal').classList.contains('hidden')) {
+        stopQrScanner().then(() => closeModal('scanner-modal'));
+      }
+      ['product-modal', 'restock-modal', 'product-qr-modal', 'all-barcodes-modal', 'receipt-modal', 'confirm-modal'].forEach(closeModal);
+      dropdown.classList.add('hidden');
+    };
+
+    const focusSearchForCurrentView = () => {
+      let targetInput = null;
+      if (state.activeView === 'billing') {
+        targetInput = document.getElementById('bill-product-search');
+      } else if (state.activeView === 'products') {
+        targetInput =
+          state.activeProductSubtab === 'movements'
+            ? document.getElementById('move-search-input')
+            : document.getElementById('prod-search-input');
+      } else if (state.activeView === 'history') {
+        targetInput = document.getElementById('hist-search-input');
+      } else {
+        switchView('billing');
+        targetInput = document.getElementById('bill-product-search');
+      }
+      if (targetInput) {
+        targetInput.focus();
+        if (typeof targetInput.select === 'function') targetInput.select();
+      }
+    };
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (!document.getElementById('scanner-modal').classList.contains('hidden')) {
-          stopQrScanner().then(() => closeModal('scanner-modal'));
-          return;
+        dismissOverlaysForShortcut();
+        return;
+      }
+
+      const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+      const lowerKey = typeof e.key === 'string' ? e.key.toLowerCase() : '';
+
+      if (mod && lowerKey === 'b') {
+        e.preventDefault();
+        dismissOverlaysForShortcut();
+        if (state.activeView !== 'billing') switchView('billing');
+        const searchEl = document.getElementById('bill-product-search');
+        if (searchEl) {
+          searchEl.focus();
+          searchEl.select();
         }
-        ['product-modal', 'restock-modal', 'product-qr-modal', 'all-barcodes-modal', 'receipt-modal', 'confirm-modal'].forEach(closeModal);
-        dropdown.classList.add('hidden');
+        return;
+      }
+
+      if (mod && lowerKey === 'p') {
+        e.preventDefault();
+        dismissOverlaysForShortcut();
+        if (state.activeView !== 'products') switchView('products');
+        const prodSearch =
+          state.activeProductSubtab === 'movements'
+            ? document.getElementById('move-search-input')
+            : document.getElementById('prod-search-input');
+        if (prodSearch) {
+          prodSearch.focus();
+          prodSearch.select();
+        }
+        return;
+      }
+
+      if (mod && lowerKey === 's') {
+        e.preventDefault();
+        dismissOverlaysForShortcut();
+        focusSearchForCurrentView();
         return;
       }
 
       if (e.key === 'F2') {
         e.preventDefault();
+        dismissOverlaysForShortcut();
         if (state.activeView !== 'billing') switchView('billing');
         document.getElementById('bill-product-search').focus();
       } else if (e.key === 'F4') {
         e.preventDefault();
+        dismissOverlaysForShortcut();
         if (state.activeView !== 'billing') switchView('billing');
         document.getElementById('bill-barcode-input').focus();
       } else if (e.key === 'F8') {

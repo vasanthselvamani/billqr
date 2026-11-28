@@ -211,17 +211,17 @@ function DailySalesBarChart() {
             >
               <CartesianGrid
                 vertical={false}
-                stroke="#E2E6EC"
+                stroke="#DDE4DA"
                 strokeDasharray="3 3"
               />
               <XAxis
                 dataKey="dayLabel"
-                axisLine={{ stroke: '#E2E6EC' }}
+                axisLine={{ stroke: '#DDE4DA' }}
                 tickLine={false}
                 interval="preserveStartEnd"
                 minTickGap={8}
                 tick={{
-                  fill: '#6B7280',
+                  fill: '#4B615B',
                   fontSize: 11.5,
                   fontFamily: "'IBM Plex Mono', monospace",
                 }}
@@ -232,19 +232,19 @@ function DailySalesBarChart() {
                 width={64}
                 tickFormatter={(v: number) => formatAxisCurrency(v, data.currency)}
                 tick={{
-                  fill: '#6B7280',
+                  fill: '#4B615B',
                   fontSize: 11.5,
                   fontFamily: "'IBM Plex Mono', monospace",
                 }}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(15, 118, 110, 0.07)' }}
+                cursor={{ fill: 'rgba(20, 134, 109, 0.08)' }}
                 content={<DailyRevenueTooltip currency={data.currency} />}
               />
               <Bar
                 dataKey="revenue"
                 name="Daily Revenue"
-                radius={[4, 4, 0, 0]}
+                radius={[5, 5, 0, 0]}
                 maxBarSize={32}
                 isAnimationActive={!prefersReducedMotion}
                 animationDuration={320}
@@ -252,7 +252,7 @@ function DailySalesBarChart() {
                 {data.days.map((entry) => (
                   <Cell
                     key={entry.dateKey}
-                    fill={entry.isToday ? '#0D5E58' : '#0F766E'}
+                    fill={entry.isToday ? '#142C2A' : '#14866D'}
                   />
                 ))}
               </Bar>
